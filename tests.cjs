@@ -53,6 +53,17 @@ test('reading evidence accepts flat reports and validates an export before reope
   }), /JSON prüfen/);
 });
 
+test('flat evidence takes precedence over metadata that resembles a saved report', () => {
+  const raw = {
+    ...presets.waiting,
+    source: 'Structured local report',
+    savedAt: '2026-11-30T15:00:00.000Z',
+    input: presets.ready,
+  };
+  assert.deepEqual(readEvidence(raw), validate(presets.waiting));
+  assert.deepEqual(readEvidence({ ...raw, input: null }), validate(presets.waiting));
+});
+
 test('recording an independent review preserves its reference and still requires human approval', () => {
   assert.throws(() => recordReview(presets.waiting, 'approved', ' '));
   assert.throws(() => recordReview(presets.waiting, 'pending', 'PR #12'));

@@ -27,8 +27,9 @@
   }
 
   function readEvidence(raw) {
-    const isSavedReport = raw && typeof raw.source === 'string' &&
-      typeof raw.savedAt === 'string' && Object.hasOwn(raw, 'input');
+    const isSavedReport = raw && !Object.hasOwn(raw, 'name') &&
+      typeof raw.source === 'string' && typeof raw.savedAt === 'string' &&
+      Object.hasOwn(raw, 'input');
     return validate(isSavedReport ? raw.input : raw);
   }
 
