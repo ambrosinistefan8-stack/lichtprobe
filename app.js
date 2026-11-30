@@ -117,7 +117,8 @@ ui.file.addEventListener('change', async () => {
   if (!file) return;
   try {
     if (file.size > 128 * 1024) throw new Error('Die Prüfdatei darf höchstens 128 KiB gross sein.');
-    prepare(JSON.parse(await file.text()), 'Lokal importierte Prüfdaten', true);
+    const evidence = model.readEvidence(JSON.parse(await file.text()));
+    prepare(evidence, 'Lokal importierte Prüfdaten', true);
   } catch (error) {
     ui.status.textContent = error instanceof SyntaxError ? 'Die Datei enthält kein gültiges JSON.' : error.message;
   } finally {

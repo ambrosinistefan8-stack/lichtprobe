@@ -26,6 +26,13 @@
     return normalized;
   }
 
+  function readEvidence(raw) {
+    const isSavedReport = raw && !Object.hasOwn(raw, 'name') &&
+      typeof raw.source === 'string' && typeof raw.savedAt === 'string' &&
+      Object.hasOwn(raw, 'input');
+    return validate(isSavedReport ? raw.input : raw);
+  }
+
   function validReviewReference(reference) {
     return typeof reference === 'string' && reference.trim().length > 0 && reference.length <= 160;
   }
@@ -71,7 +78,7 @@
     waiting: { ...candidate, name: 'Kandidat C', review: 'pending' }
   });
 
-  const api = Object.freeze({ inspect, validate, recordReview, presets, steps });
+  const api = Object.freeze({ inspect, validate, readEvidence, recordReview, presets, steps });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.releaseModel = api;
 })(globalThis);
