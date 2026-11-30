@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { inspect, validate, recordReview, presets } = require('./model.js');
+const { inspect, validate, readEvidence, recordReview, presets } = require('./model.js');
 
 test('a clean run waits for a human decision', () => {
   const before = inspect(presets.ready);
@@ -26,6 +26,31 @@ test('missing preview and malformed or empty test evidence are rejected', () => 
   assert.equal(inspect({ ...presets.ready, preview: false }, true).isApproved, false);
   assert.throws(() => validate({ ...presets.ready, tests: [] }));
   assert.throws(() => validate({ ...presets.ready, tests: [{ name: 'fake', passed: 'yes' }] }));
+});
+
+test('reopening an approved export keeps the evidence and requires a new approval', () => {
+  const evidence = recordReview(presets.ready, 'approved', 'PR #12');
+  const saved = JSON.parse(JSON.stringify({
+    source: 'Lokal importierte Prüfdaten',
+    savedAt: '2026-11-30T15:00:00.000Z',
+    ...inspect(evidence, true),
+  }));
+
+  assert.equal(saved.isApproved, true);
+  const reopened = readEvidence(saved);
+  assert.deepEqual(reopened, evidence);
+  assert.equal(inspect(reopened).isReady, true);
+  assert.equal(inspect(reopened).isApproved, false);
+  assert.equal(inspect(reopened, true).isApproved, true);
+});
+
+test('reading evidence accepts flat reports and validates an export before reopening', () => {
+  assert.deepEqual(readEvidence(presets.waiting), validate(presets.waiting));
+  assert.throws(() => readEvidence({
+    source: 'Lokal importierte Prüfdaten',
+    savedAt: '2026-11-30T15:00:00.000Z',
+    input: { ...presets.ready, tests: [] },
+  }), /JSON prüfen/);
 });
 
 test('recording an independent review preserves its reference and still requires human approval', () => {
